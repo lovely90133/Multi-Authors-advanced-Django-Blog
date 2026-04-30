@@ -39,11 +39,12 @@ class HomeView(View):
         # }
         '''
         featured_obj = Blog.objects.all().filter(status='published', visible=True, featured=True).order_by('catagories','-created_at')[:5]
+        featured_list = list(featured_obj)
         post_obj = Blog.objects.all().filter(status='published', visible=True).order_by('catagories','-created_at')
         # As per Templates Views
-        first_post = featured_obj.first()
-        s_post = featured_obj[1]
-        last_post = featured_obj[2:]
+        first_post = featured_list[0] if len(featured_list) > 0 else None
+        s_post = featured_list[1] if len(featured_list) > 1 else None
+        last_post = featured_list[2:] if len(featured_list) > 2 else []
         context={
             'post':post_obj,
             'f_post':featured_obj,

@@ -3,7 +3,7 @@
 {% block title %} MultiBlogs {% endblock %}
 {% block body %}
 
-
+{% if first %}
 <div class="container">
 	<div class="jumbotron jumbotron-fluid mb-3 pt-0 pb-0 bg-lightblue position-relative">
 		<div class="pl-4 pr-0 h-100 tofront">
@@ -21,9 +21,10 @@
 		</div>
 	</div>
 </div>
+{% endif %}
 
 
-   
+{% if s_post %}
 <div class="container pt-4 pb-4 " style="margin-bottom: 70px;">
 	<div class="row">
 		<div class="col-lg-6">
@@ -77,6 +78,7 @@
         
 	</div>
 </div>
+{% endif %}
 
 
     
