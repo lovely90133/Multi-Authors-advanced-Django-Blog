@@ -24,20 +24,20 @@ class Dashboard(View):
         user = request.user 
         post = user.author.blog_set.all()
         post_count = post.count()
-        post_active = user.author.blog_set.filter(status='active')
-        post_active_count = post_active.count()
-        post_pending = user.author.blog_set.filter(status='pending')
-        post_pending_count = post_pending.count()
+        post_published = user.author.blog_set.filter(status='published')
+        post_published_count = post_published.count()
+        post_draft = user.author.blog_set.filter(status='draft')
+        post_draft_count = post_draft.count()
         # showing the sum of visit count of spacific users 
         post_visit_count = post.aggregate(Sum('visit_count'))['visit_count__sum']
         context= {
             'user':user,
             'post':post,
             'post_count':post_count,
-            'post_active':post_active,
-            'post_pending':post_pending,
-            'post_active_count':post_active_count,
-            'post_pending_count':post_pending_count,
+            'post_published':post_published,
+            'post_draft':post_draft,
+            'post_published_count':post_published_count,
+            'post_draft_count':post_draft_count,
             'count':post_visit_count
 
         }
@@ -157,7 +157,7 @@ class PostListingActive(View):
 
     def get(self,request,*args,**kwargs):
         user = request.user 
-        post_active = user.author.blog_set.filter(status='active').order_by('-id')
+        post_active = user.author.blog_set.filter(status='published').order_by('-id')
         context={
             'post_active':post_active
         }    
@@ -171,7 +171,7 @@ class PostListingPending(View):
     
     def get(self,request,*args,**kwargs):
         user = request.user 
-        post_pending = user.author.blog_set.filter(status='Pending').order_by('-id')
+        post_pending = user.author.blog_set.filter(status='draft').order_by('-id')
         context={
             'post_pending':post_pending
         }    
@@ -310,8 +310,9 @@ class CreatePost(View):
         #tag_obj = Tag.objects.get(name=tag)
         category = request.POST.get('category')
         cat_obj = Catagory.objects.get(name=category)
+        status = request.POST.get('status', 'draft')
 
-        post_obj = Blog(author=author,title=title, detail=detail,image=image,catagories=cat_obj)
+        post_obj = Blog(author=author,title=title, detail=detail,image=image,catagories=cat_obj, status=status)
         post_obj.save(post_obj)
         messages.success(request,'created Post Successfully')
         return redirect('all_post')
@@ -367,6 +368,8 @@ class EditPost(View):
         obj.image = request.FILES.get('image')
         category = request.POST.get('category')
         obj.cat_obj = Catagory.objects.get(name=category)
+        status = request.POST.get('status', obj.status)
+        obj.status = status
         obj.save()
         messages.success(request,'Post has been Updated')
         return redirect('all_post')
@@ -396,6 +399,35 @@ class HidePost(View):
         obj.visible = False
         obj.save()
         messages.success(request,'Post is Hidden')
+
+        # Redirect To the Same Page
+        return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+
+# Publish Post
+class PublishPost(View):
+    @method_decorator(login_required(login_url='login'))   
+    def dispatch(self,request,*args,**kwargs):
+        return super().dispatch(request,*args,**kwargs)
+    
+    def get(self,request,id):
+        obj  = Blog.objects.get(id=id)
+        obj.status = 'published'
+        obj.save()
+        messages.success(request,'Post has been Published')
+        # Redirect To the Same Page
+        return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+
+# Make Draft
+class MakeDraft(View):
+    @method_decorator(login_required(login_url='login'))   
+    def dispatch(self,request,*args,**kwargs):
+        return super().dispatch(request,*args,**kwargs)
+    
+    def get(self,request,id):
+        obj  = Blog.objects.get(id=id)
+        obj.status = 'draft'
+        obj.save()
+        messages.success(request,'Post is now a Draft')
 
         # Redirect To the Same Page
         return HttpResponseRedirect(request.META.get('HTTP_REFERER'))

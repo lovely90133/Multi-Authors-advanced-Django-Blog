@@ -61,6 +61,13 @@
                             {% endfor %}
                         </select>
                       </div>
+                      <div class="form-group col">
+                        <label for="status">Status</label>
+                        <select class="form-control" id="status" name="status">
+                          <option value="draft" {% if obj.status == 'draft' %}selected{% endif %}>Draft</option>
+                          <option value="published" {% if obj.status == 'published' %}selected{% endif %}>Published</option>
+                        </select>
+                      </div>
                     </div>
                         <input type="submit" value="submit" class="btn btn-primary">
                 </form>

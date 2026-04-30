@@ -27,9 +27,9 @@ class Tag(models.Model):
 
 # Blog model 
 class Blog(models.Model):
-    status = (
-        ('active','active'),
-        ('pending','pending')
+    STATUS_CHOICES = (
+        ('draft', 'Draft'),
+        ('published', 'Published'),
     )
 
     title  = models.CharField(max_length=200, null=True)
@@ -38,13 +38,14 @@ class Blog(models.Model):
     #catagories = models.ManyToManyField(Catagory)
     catagories = models.ForeignKey(Catagory,on_delete=models.DO_NOTHING, null=True)
     tags = models.ManyToManyField(Tag, blank=True)
-    status = models.CharField(max_length=20, choices=status, default='pending')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     #show_hide = models.CharField(max_length=5,choices=visibility, default='show')
     author = models.ForeignKey(Author, on_delete=models.CASCADE)
     featured  = models.BooleanField(default=False)
     visit_count = models.IntegerField(default=0)
     visible = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name_plural = 'Blog'

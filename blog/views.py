@@ -38,8 +38,8 @@ class HomeView(View):
 
         # }
         '''
-        featured_obj = Blog.objects.all().filter(status='active', visible=True, featured=True).order_by('catagories','-created_at')[:5]
-        post_obj = Blog.objects.all().filter(status='active', visible=True).order_by('catagories','-created_at')
+        featured_obj = Blog.objects.all().filter(status='published', visible=True, featured=True).order_by('catagories','-created_at')[:5]
+        post_obj = Blog.objects.all().filter(status='published', visible=True).order_by('catagories','-created_at')
         # As per Templates Views
         first_post = featured_obj.first()
         s_post = featured_obj[1]
@@ -58,9 +58,17 @@ class HomeView(View):
 class SingleBlogView(View):
     def get(self,request,id,*args,**kwargs):
         post_obj = get_object_or_404(Blog, id=id)
+        
+        # 检查文章状态，如果是草稿，只有作者才能查看
+        if post_obj.status == 'draft':
+            if not request.user.is_authenticated or request.user.author != post_obj.author:
+                # 非作者用户尝试访问草稿，显示404或重定向
+                messages.warning(request, 'This post is not available')
+                return redirect('home')
+        
         post_obj.visit_count = post_obj.visit_count + 1
         post_obj.save()
-        releted_post = Blog.objects.filter(author=post_obj.author).exclude(id=id).order_by('-id')[:4]
+        releted_post = Blog.objects.filter(author=post_obj.author, status='published', visible=True).exclude(id=id).order_by('-id')[:4]
         # As per templates views 
         first_post = releted_post.first()
         last_post  = releted_post[1:]
@@ -79,10 +87,10 @@ class CatagoryView(View):
         catagory_obj = get_object_or_404(Catagory, slug=slug)
         #post = catagory_obj.blog_set.all().order_by('-id')
         post = Blog.objects.filter(catagories= catagory_obj,\
-            status='active',visible=True)\
+            status='published',visible=True)\
             .order_by('-created_at')
         popular = Blog.objects.filter(catagories= catagory_obj,\
-            status='active',visible=True)\
+            status='published',visible=True)\
             .annotate(post_count=Count('visit_count'))\
             .order_by('-visit_count')
         # as Per templates views
@@ -104,7 +112,7 @@ class CatagoryView(View):
 class TagView(View):
     def get(self,request,id,*args,**kwargs):
         tag_obj = get_object_or_404(Tag, id=id)
-        post = tag_obj.blog_set.all().order_by('-id')
+        post = tag_obj.blog_set.filter(status='published', visible=True).order_by('-id')
         tag_count = post.count()
         context={
             'tag':tag_obj,
@@ -131,7 +139,7 @@ class SubsCribe(View):
 class SearchView(View):
     def get(self,request,*args,**kwargs):
         search = request.GET['q']
-        post = Blog.objects.filter(status='active',visible=True)
+        post = Blog.objects.filter(status='published', visible=True)
         if len(search) > 100:
             posts = post.none()
         else:

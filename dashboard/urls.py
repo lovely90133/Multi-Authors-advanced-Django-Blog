@@ -13,6 +13,8 @@ urlpatterns = [
     path('post_listing_pending/', views.PostListingPending.as_view(), name='post_listing_pending'),
     path('visible/post/<str:id>', views.VisiblePost.as_view(), name='visible'),
     path('hidden/post/<str:id>', views.HidePost.as_view(),name='hidden'),
+    path('publish/post/<str:id>', views.PublishPost.as_view(), name='publish'),
+    path('draft/post/<str:id>', views.MakeDraft.as_view(), name='draft'),
     # Author
     path('profile/',views.AuthorProfile.as_view(), name='profile'),
     path('profile/edit/', views.EditAuthor.as_view(), name="edit"),
